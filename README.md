@@ -590,6 +590,7 @@ Example: 1000 emails, 200/hour limit, concurrency 5, 2s delay
 | **No email validation** | Email addresses are accepted as-is without RFC 5322 validation. Invalid addresses will fail at the SMTP level. |
 | **No pagination** | The scheduled/sent email endpoints return all records. For large datasets, cursor-based pagination would be needed. |
 | **Frontend polling (not WebSockets)** | The dashboard uses periodic polling (`setInterval`) instead of WebSocket/SSE for real-time updates. Polling is simpler and sufficient for a demo. |
+| **Ethereal duplicate email handling** | Ethereal's `createTestAccount()` is rate-limited and often returns the same email address on repeated calls. We use `prisma.sender.upsert()` instead of `create()` so that duplicate Ethereal emails update the existing sender rather than crashing with a unique constraint violation. |
 
 ### Trade-offs
 
@@ -644,6 +645,7 @@ Example: 1000 emails, 200/hour limit, concurrency 5, 2s delay
 | Emails stuck in `QUEUED` | Check the backend terminal for error logs (SMTP credentials may be wrong) |
 | `Cannot GET /` on port 3001 | Normal! The backend is a REST API, not a website. Use the frontend at port 3000 |
 | Rate limited emails not resuming | Wait until the next hour window (rate limit counters reset on the hour) |
+| "Failed to create sender" | Ethereal returned a duplicate email. This is handled automatically via `upsert` — retry and the existing sender will be updated instead of crashing. |
 
 ---
 

@@ -27,6 +27,7 @@ export default function ComposeEmail({ isOpen, onClose, onScheduled }: ComposeEm
     const [loading, setLoading] = useState(false);
     const [loadingSenders, setLoadingSenders] = useState(false);
     const [csvFileName, setCsvFileName] = useState('');
+    const [manualEmails, setManualEmails] = useState('');
 
     // Fetch senders when modal opens
     const fetchSenders = useCallback(async () => {
@@ -71,13 +72,31 @@ export default function ComposeEmail({ isOpen, onClose, onScheduled }: ComposeEm
                         }
                     });
                 });
-                const uniqueEmails = [...new Set(emails)];
+                const uniqueEmails = [...new Set([...emailAddresses, ...emails])];
                 setEmailAddresses(uniqueEmails);
-                toast.success(`Found ${uniqueEmails.length} email addresses`);
+                toast.success(`Found ${emails.length} email addresses from CSV`);
             },
             header: true,
             skipEmptyLines: true,
         });
+    };
+
+    // Parse manually typed emails from the textarea
+    const parseManualEmails = () => {
+        if (!manualEmails.trim()) return;
+        const raw = manualEmails.split(/[,;\s\n]+/).map(s => s.trim()).filter(Boolean);
+        const valid = raw.filter(s => s.includes('@') && s.includes('.'));
+        if (valid.length > 0) {
+            const merged = [...new Set([...emailAddresses, ...valid])];
+            setEmailAddresses(merged);
+            setManualEmails('');
+            toast.success(`Added ${valid.length} email${valid.length !== 1 ? 's' : ''}`);
+        }
+    };
+
+    // Remove a single email from the list
+    const removeEmail = (addr: string) => {
+        setEmailAddresses(prev => prev.filter(e => e !== addr));
     };
 
     // Handle creating a new sender
@@ -138,6 +157,7 @@ export default function ComposeEmail({ isOpen, onClose, onScheduled }: ComposeEm
             setBody('');
             setEmailAddresses([]);
             setCsvFileName('');
+            setManualEmails('');
             setScheduledAt('');
 
             onScheduled(); // Refresh parent
@@ -174,19 +194,30 @@ export default function ComposeEmail({ isOpen, onClose, onScheduled }: ComposeEm
                     </div>
                 </div>
 
-                {/* Email Recipients (CSV Upload) */}
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Email Recipients (CSV Upload)
-                    </label>
+                {/* To — inline row */}
+                <div className="border-b border-gray-200 pb-1">
                     <div className="flex items-center gap-3">
-                        <label className="flex items-center gap-2 px-4 py-2 bg-gray-50 border border-gray-300 border-dashed rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
-                            <svg className="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        <span className="text-sm font-medium text-gray-500 w-14 flex-shrink-0">To</span>
+                        <input
+                            type="text"
+                            value={manualEmails}
+                            onChange={(e) => setManualEmails(e.target.value)}
+                            onBlur={parseManualEmails}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ',') {
+                                    e.preventDefault();
+                                    parseManualEmails();
+                                }
+                            }}
+                            placeholder="recipient@example.com"
+                            className="flex-1 py-2 text-sm text-gray-900 placeholder:text-gray-400
+                                focus:outline-none bg-transparent"
+                        />
+                        <label className="flex items-center gap-1.5 text-sm text-[#22c55e] cursor-pointer hover:underline flex-shrink-0">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                             </svg>
-                            <span className="text-sm text-gray-600">
-                                {csvFileName || 'Upload CSV file'}
-                            </span>
+                            Upload List
                             <input
                                 type="file"
                                 accept=".csv,.txt"
@@ -194,12 +225,32 @@ export default function ComposeEmail({ isOpen, onClose, onScheduled }: ComposeEm
                                 className="hidden"
                             />
                         </label>
-                        {emailAddresses.length > 0 && (
-                            <span className="text-sm font-medium text-[#22c55e]">
-                                {emailAddresses.length} emails found
-                            </span>
-                        )}
                     </div>
+
+                    {/* Email chips */}
+                    {emailAddresses.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mt-1.5 mb-1">
+                            {emailAddresses.map((addr, idx) => (
+                                <span
+                                    key={idx}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 rounded-full text-xs text-gray-700"
+                                >
+                                    {addr}
+                                    <button
+                                        type="button"
+                                        onClick={() => removeEmail(addr)}
+                                        className="text-gray-400 hover:text-red-500 transition-colors"
+                                        title="Remove"
+                                    >
+                                        ×
+                                    </button>
+                                </span>
+                            ))}
+                            <span className="text-xs text-gray-400 self-center ml-1">
+                                {emailAddresses.length} total
+                            </span>
+                        </div>
+                    )}
                 </div>
 
                 {/* Subject */}

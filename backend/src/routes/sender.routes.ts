@@ -44,8 +44,16 @@ router.post('/', async (req: Request, res: Response) => {
         // Auto-generate Ethereal SMTP credentials
         const ethereal = await createEtherealAccount();
 
-        const sender = await prisma.sender.create({
-            data: {
+        // Use upsert: Ethereal often returns the same email due to rate limiting,
+        // so if the email already exists we update the sender instead of crashing.
+        const sender = await prisma.sender.upsert({
+            where: { email: ethereal.email },
+            update: {
+                name,
+                smtpUser: ethereal.user,
+                smtpPass: ethereal.pass,
+            },
+            create: {
                 name,
                 email: ethereal.email,
                 smtpUser: ethereal.user,
@@ -61,7 +69,7 @@ router.post('/', async (req: Request, res: Response) => {
                 email: sender.email,
                 createdAt: sender.createdAt,
             },
-            message: `Sender "${name}" created with Ethereal email: ${sender.email}`,
+            message: `Sender "${name}" ready with Ethereal email: ${sender.email}`,
         } as ApiResponse<any>);
     } catch (error) {
         const msg = error instanceof Error ? error.message : 'Unknown error';
