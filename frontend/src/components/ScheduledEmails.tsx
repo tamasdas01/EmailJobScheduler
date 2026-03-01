@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { EmailRecord } from '@/types';
 import { getScheduledEmails } from '@/lib/api';
 import Spinner from './ui/Spinner';
@@ -66,6 +67,7 @@ export default function ScheduledEmails() {
                         <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Scheduled</th>
                         <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Sender</th>
                         <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                        <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Preview</th>
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -79,6 +81,14 @@ export default function ScheduledEmails() {
                             <td className="py-3 px-4 text-sm text-gray-500">{email.senderName}</td>
                             <td className="py-3 px-4">
                                 <StatusBadge status={email.status} />
+                            </td>
+                            <td className="py-3 px-4">
+                                <Link
+                                    href={`/dashboard/email/${email.id}`}
+                                    className="text-sm text-[#22c55e] hover:underline"
+                                >
+                                    View →
+                                </Link>
                             </td>
                         </tr>
                     ))}

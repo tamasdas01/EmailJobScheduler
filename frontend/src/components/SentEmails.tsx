@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { EmailRecord } from '@/types';
 import { getSentEmails } from '@/lib/api';
 import Spinner from './ui/Spinner';
@@ -81,20 +82,12 @@ export default function SentEmails() {
                                 <StatusBadge status={email.status} />
                             </td>
                             <td className="py-3 px-4">
-                                {email.previewUrl ? (
-                                    <a
-                                        href={email.previewUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-sm text-[#22c55e] hover:underline"
-                                    >
-                                        View →
-                                    </a>
-                                ) : email.failReason ? (
-                                    <span className="text-xs text-red-400" title={email.failReason}>Error</span>
-                                ) : (
-                                    '—'
-                                )}
+                                <Link
+                                    href={`/dashboard/email/${email.id}`}
+                                    className="text-sm text-[#22c55e] hover:underline"
+                                >
+                                    View →
+                                </Link>
                             </td>
                         </tr>
                     ))}

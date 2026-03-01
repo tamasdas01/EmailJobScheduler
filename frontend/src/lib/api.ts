@@ -23,6 +23,11 @@ export async function scheduleEmails(payload: ScheduleEmailPayload): Promise<Ema
     return data.data || [];
 }
 
+export async function getEmailById(id: string): Promise<EmailRecord> {
+    const { data } = await api.get<ApiResponse<EmailRecord>>(`/emails/${id}`);
+    return data.data!;
+}
+
 // ---- Sender APIs ----
 
 export async function getSenders(): Promise<Sender[]> {
