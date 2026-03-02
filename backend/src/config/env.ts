@@ -12,6 +12,7 @@ export const env = {
     // Redis
     REDIS_HOST: process.env.REDIS_HOST || 'localhost',
     REDIS_PORT: parseInt(process.env.REDIS_PORT || '6379', 10),
+    REDIS_PASSWORD: process.env.REDIS_PASSWORD || undefined,
 
     // SMTP (Ethereal)
     SMTP_HOST: process.env.SMTP_HOST || 'smtp.ethereal.email',

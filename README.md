@@ -540,34 +540,30 @@ Example: 1000 emails, 200/hour limit, concurrency 5, 2s delay
 
 ## 🎥 Demo Video
 
-> **A short demo video (max 5 min) is included showcasing the following scenarios:**
+📂 **[Watch the demo videos on Google Drive](https://drive.google.com/drive/folders/1NvihnM4n5g16aGNZl-45UjdcYebfNiSP?usp=sharing)**
 
-### What the Demo Covers
+The folder contains **two demo videos** covering different scenarios:
 
-1. **Creating Scheduled Emails (via Frontend)**
-   - Sign in with Google
-   - Create a sender
-   - Compose an email with multiple recipients (or upload a CSV)
-   - Set a future scheduled time and submit
+### 🎬 Scenario 1 — Full Workflow (End-to-End)
 
-2. **Dashboard — Scheduled & Sent Emails**
-   - View the Scheduled Emails tab showing pending emails
-   - Watch real-time status transitions: `SCHEDULED → QUEUED → SENDING → SENT`
-   - Switch to the Sent Emails tab and click "View →" to see the Ethereal preview
+Demonstrates the complete email scheduling flow:
 
-3. **Restart Persistence Scenario**
-   - Schedule emails for a few minutes in the future
-   - **Stop the backend server** (Ctrl+C in the terminal)
-   - Wait ~10 seconds
-   - **Restart the backend** (`npm run dev`)
-   - Verify emails are still in the Scheduled tab (not lost!)
-   - Wait for the scheduled time → emails are sent automatically after restart
+1. **Sign in** with Google OAuth
+2. **Create a sender** (auto-generates Ethereal SMTP credentials)
+3. **Compose and schedule** an email batch — enter recipients (or upload a CSV), set subject/body, and pick a future scheduled time
+4. **Dashboard view** — watch the Scheduled Emails tab as emails appear with status `SCHEDULED`
+5. **Real-time status transitions** — emails move through `SCHEDULED → QUEUED → SENDING → SENT` when the scheduled time arrives
+6. **View sent emails** — switch to the Sent Emails tab, click **"View →"** to open the Ethereal preview and see the actual email content
 
-4. **(Bonus) Rate Limiting Behavior**
-   - Lower `MAX_EMAILS_PER_HOUR_PER_SENDER` to a small number (e.g., 5)
-   - Schedule more emails than the limit
-   - Observe emails transition to `RATE_LIMITED` status
-   - When the next hour window starts, they resume sending
+### 🎬 Scenario 2 — Restart Persistence (Server Down → Back Up)
+
+Demonstrates that scheduled emails **survive server restarts** and are still sent on time:
+
+1. **Schedule emails** for a few minutes in the future
+2. **Stop the backend server** (Ctrl+C in the terminal) — the frontend shows "failed to load" since the API is down
+3. **Restart the backend** (`npm run dev`) — the server reconnects to Redis and PostgreSQL
+4. **Emails are still there** — the Scheduled Emails tab shows all previously scheduled emails (not lost!)
+5. **Emails send on time** — when the scheduled time arrives, the BullMQ worker picks up the jobs and sends them automatically, proving persistence and idempotency work correctly
 
 ---
 
