@@ -40,6 +40,24 @@ A full-stack email scheduling system built with **Express.js**, **BullMQ**, **Re
 
 ---
 
+## 🌐 Live Demo & Cloud Cloud Structure
+
+**Frontend Link:** [https://email-job-scheduler01.vercel.app](https://email-job-scheduler01.vercel.app)
+
+The application is fully hosted using a distributed, 100% free-tier cloud architecture:
+
+| Component | Provider | Why? |
+|-----------|----------|------|
+| **Frontend** | [Vercel](https://vercel.com) | Seamless Next.js hosting. |
+| **Backend & Worker** | [Render](https://render.com) | Free Express.js hosting for the API and BullMQ worker. |
+| **Database** | [Neon](https://neon.tech) | Free serverless PostgreSQL with connection pooling. |
+| **Redis** | [Upstash](https://upstash.com) | Free serverless Redis (with TLS) required for BullMQ queues. |
+| **Keep-Alive** | [UptimeRobot](https://uptimerobot.com) | Pings the Render backend every 5 minutes to prevent the free tier from spinning down, ensuring scheduled emails are never delayed. |
+
+*(Please see the "Assumptions & Shortcuts" section regarding Render's SMTP port limitations for live demo testing).*
+
+---
+
 ## 🏗️ Architecture Overview
 
 ```
@@ -574,6 +592,7 @@ Demonstrates that scheduled emails **survive server restarts** and are still sen
 | Assumption | Rationale |
 |-----------|-----------|
 | **Ethereal SMTP (not real email)** | This is a development/demo project. Ethereal provides a safe sandbox to test email sending without delivering to real inboxes. Switching to a production SMTP (Gmail, SendGrid, etc.) only requires changing the env variables. |
+| **Live Demo vs Local Execution** | **IMPORTANT:** The live Render deployment cannot actually send Ethereal emails because Render's free tier aggressively blocks all outbound SMTP ports (25, 465, 587, and 2525) to prevent spam. Emails will show a "Connection timeout" on the live site. **This functionality works flawlessly when run locally**, as demonstrated in the included demo video. |
 | **Single-process worker** | The BullMQ worker runs inside the same Express process. For production, you'd typically run workers as separate processes or containers for better scaling and fault isolation. |
 | **Google OAuth only** | Only Google is configured as an auth provider via NextAuth.js. Adding more providers (GitHub, email/password) is straightforward but was scoped out. |
 | **No authentication on backend API** | The backend API does not verify JWT/session tokens. In production, middleware would validate that requests come from authenticated users. |
